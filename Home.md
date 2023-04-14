@@ -1,9 +1,113 @@
 # Welcome to the ugit wiki!
 
-ugit is an OTA micropython module for keeping ESPs, or other wifi enable Micropython boards, in sync with a github repository.
+ugit is an OTA micropython module for keeping ESPs, or other wifi enable Micropython boards, in sync with a github repository. It was designed to be used with the open muscle forearm band to supply updates for the wearable device. Please visit https://openmuscle.org to learn more.
 
-ugit was created on 12-15-2022 and is currently under development.
+## Getting Started
 
-Check back soon for more updates!
+```python
+#boot.py
+
+import ugit
+
+ugit.backup() # good idea to backup your files!
+
+ugit.pull_all()
+```
+### Installation
+
+Simply put: copy ugit.py onto the micropython board.
+
+1. Copy ugit.py onto your micropython board
+2. modify ugit_config with the user,repository,ssid, and password
+4. run the ugit.pull_all()
+
+<img src="images/ugit_ugit-divider.png" alt="Logo"  height="20">
+<!-- USAGE EXAMPLES -->
+## Usage
+
+You can use ugit without any other code in boot. It will connect to wifi and download filetree from github and copy the raw data to your board.
+
+```python
+# boot.py
+
+import ugit
+
+ugit.pull_all()
+```
+
+### If you want to use your own method of connecting to wifi you can add the isconnected=true parameter to ugit.pull_all()
+
+```python
+#boot.py
+    
+import ugit
+
+wlan = network.WLAN(network.STA_IF)
+wlan.active(True)
+wlan.connect('SSID','Password')
+
+ugit.pull_all(isconnected=True)
+```
+
+### You can also use the built in function wificonnect()
+```python
+import ugit
+
+wlan = ugit.wificonnect('SSID','PASSWORD')
+
+# backup internal files
+ugit.backup() # saves to ugit.backup file
+
+# Pull single file
+ugit.pull('file_name.ext','Raw_github_url')
+
+# Pull all files
+ugit.pull_all()
+```
+
+<img src="images/ugit_ugit-divider.png" alt="Logo"  height="20">
+### TESTING:
+
+We plan to include a roll-back feature in the future where you can roll back to a previous state.
+
+```python
+import ugit
+
+ugit.build_internal_tree() #grabs internal file structure
+ugit.pull(local_file_path,raw_file_url) #pulls single raw files
+ugit.pull_git_tree() #pulls the github file tree from the repository
+ugit.parse_git_tree() #parses the github tree file to stdout
+ugit.is_directory() #checks if file path is a directory (folder).
+ugit.wificonnect(ssid=ssid,password=password) #connects to wifi
+```
+
+# Things to note for developers:
+Github requires a urequests header otherwise it will give you a 403 error.
+
+Github uses main instead of master for URL api conncetion to repository tree. See source code in ugit.py for more informaiton.
+
+  NOTE if you are pulling from a non-python repository you made need to change call_trees_url to /master? instead of /main? 
+  
+  giturl = 'https://github.com/{user}/{repository}'
+  
+  call_trees_url = f'https://api.github.com/repos/{user}/{repository}/git/trees/main?recursive=1'
+ 
+  raw = f'https://raw.githubusercontent.com/{user}/{repository}/master/'
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<img src="images/ugit-logo.png" alt="Logo" width="250" height="100">
+<img src="images/ugit_ugit-divider.png" alt="Logo"  height="20">
+
+## Roadmap
+
+See the [open issues](https://github.com/turfptax/ugit/issues) for a list of proposed features (and known issues).
+
+As we test and update the code to work in a variety of scenarious we wish to have the following features implemented as soon as possible.
+
+- Rollback function
+- SHA1 internal hash storage - Currently ugit pulls all files
+- ugit.py update function - updates the ugit.py code from this repository (currently in dev branch)
+- Simplified Logging
 
 
